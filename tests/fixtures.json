@@ -1,0 +1,440 @@
+[
+    {
+        "name": "echo",
+        "views": {
+            "v": "Hi {{ $name }} {!! $name !!} {{-- gone --}}@if($ok)yes @else no @endif."
+        },
+        "data": {
+            "name": "<b>A&amp;\"'</b>",
+            "ok": true
+        },
+        "output": "Hi &lt;b&gt;A&amp;amp;&quot;&#039;&lt;/b&gt; <b>A&amp;\"'</b> yes ."
+    },
+    {
+        "name": "newlines",
+        "views": {
+            "v": "a\n@if($ok)\n  one\n@else\n  two\n@endif\nb\n@if(!$ok)\nx\n@endif\n\nc\n"
+        },
+        "data": {
+            "ok": true
+        },
+        "output": "a\n  one\nb\n\nc\n"
+    },
+    {
+        "name": "elseif",
+        "views": {
+            "v": "@if($n == 1)\none\n@elseif($n == 2)\ntwo\n@else\nmany\n@endif"
+        },
+        "data": {
+            "n": "2"
+        },
+        "output": "two\n"
+    },
+    {
+        "name": "foreach",
+        "views": {
+            "v": "<ul>\n@foreach($items as $key => $item)\n  <li>{{ $key }}={{ $item['n'] }}</li>\n@endforeach\n</ul>"
+        },
+        "data": {
+            "items": [
+                {
+                    "n": "a"
+                },
+                {
+                    "n": "<"
+                }
+            ]
+        },
+        "output": "<ul>\n  <li>0=a</li>\n  <li>1=&lt;</li>\n</ul>"
+    },
+    {
+        "name": "foreach_map",
+        "views": {
+            "v": "@foreach($m as $k => $v){{ $k }}:{{ $v }};@endforeach"
+        },
+        "data": {
+            "m": {
+                "x": 1,
+                "y": 2.5
+            }
+        },
+        "output": "x:1;y:2.5;"
+    },
+    {
+        "name": "foreach_empty",
+        "views": {
+            "v": "[@foreach($m as $v){{ $v }}@endforeach]"
+        },
+        "data": {
+            "m": []
+        },
+        "output": "[]"
+    },
+    {
+        "name": "layout",
+        "views": {
+            "v": "@extends('base')\n\n@section('body')\n<p>{{ $t }}</p>\n@endsection\n",
+            "base": "<html>\n@yield('body')\n</html>\n"
+        },
+        "data": {
+            "t": "x"
+        },
+        "output": "<html>\n<p>x</p>\n</html>\n"
+    },
+    {
+        "name": "show",
+        "views": {
+            "v": "@extends('base')\n@section('foot')\nmine\n@endsection",
+            "base": "A\n@section('head')\ndefault head\n@show\n@section('foot')\ndefault foot\n@show\nZ"
+        },
+        "data": {},
+        "output": "A\ndefault head\nmine\nZ"
+    },
+    {
+        "name": "section_inline",
+        "views": {
+            "v": "@extends('base')\n@section('t', 'Title')",
+            "base": "<t>@yield('t')</t>"
+        },
+        "data": {},
+        "output": "<t>Title</t>"
+    },
+    {
+        "name": "yield_default",
+        "views": {
+            "v": "[@yield('none')]"
+        },
+        "data": {},
+        "output": "[]"
+    },
+    {
+        "name": "include",
+        "views": {
+            "v": "a\n@include('part', ['x' => $n . '!'])\nb",
+            "part": "({{ $x }} {{ $n }})\n"
+        },
+        "data": {
+            "n": "N"
+        },
+        "output": "a\n(N! N)\nb"
+    },
+    {
+        "name": "include_in_loop",
+        "views": {
+            "v": "@foreach($l as $i)\n@include('part')\n@endforeach",
+            "part": "<{{ $i }}>"
+        },
+        "data": {
+            "l": [
+                1,
+                2
+            ]
+        },
+        "output": "<1><2>"
+    },
+    {
+        "name": "coalesce",
+        "views": {
+            "v": "{{ $a ?? 'none' }} {{ $b['x'] ?? 'no x' }} {{ $c ?: 'falsy' }}"
+        },
+        "data": {
+            "b": {
+                "y": 1
+            },
+            "c": "0"
+        },
+        "output": "none no x falsy"
+    },
+    {
+        "name": "ternary",
+        "views": {
+            "v": "{{ $n === 1 ? 'one' : 'other' }} {{ $n == '1' ? 'loose' : 'no' }}"
+        },
+        "data": {
+            "n": 1
+        },
+        "output": "one loose"
+    },
+    {
+        "name": "isset_empty",
+        "views": {
+            "v": "@if(isset($a) && !empty($b))1@endif @if(isset($zz))2@endif @if(empty($b) || $a)3@endif"
+        },
+        "data": {
+            "a": 1,
+            "b": [
+                0
+            ]
+        },
+        "error": "syntax error, unexpected end of file, expecting \"elseif\" or \"else\" or \"endif\""
+    },
+    {
+        "name": "truthy",
+        "views": {
+            "v": "@foreach($l as $x)@if($x)T@else F@endif @endforeach"
+        },
+        "data": {
+            "l": [
+                0,
+                1,
+                "0",
+                "",
+                "a",
+                null,
+                [],
+                [
+                    0
+                ],
+                0.0,
+                "0.0"
+            ]
+        },
+        "error": "syntax error, unexpected token \"endforeach\", expecting \"elseif\" or \"else\" or \"endif\""
+    },
+    {
+        "name": "types",
+        "views": {
+            "v": "{{ $t }}|{{ $f }}|{{ $n }}|{{ $i }}|{{ $d }}|{{ $big }}"
+        },
+        "data": {
+            "t": true,
+            "f": false,
+            "n": null,
+            "i": -5,
+            "d": 1.1,
+            "big": 100000.5
+        },
+        "output": "1|||-5|1.1|100000.5"
+    },
+    {
+        "name": "casts",
+        "views": {
+            "v": "{{ (int) '12abc' }} {{ (string) 5 . 'x' }} {{ (int) $f }}"
+        },
+        "data": {
+            "f": 3.9
+        },
+        "output": "12 5x 3"
+    },
+    {
+        "name": "dates",
+        "views": {
+            "v": "{{ \\Carbon\\Carbon::parse($d)->format('d/m/Y H:i') }} {{ \\Carbon\\Carbon::parse($z)->format('Y-m-d j n y G') }}"
+        },
+        "data": {
+            "d": "2024-02-29 09:05:00",
+            "z": "2025-12-31T23:30:00+02:00"
+        },
+        "output": "29/02/2024 09:05 2025-12-31 31 12 25 23"
+    },
+    {
+        "name": "diff",
+        "views": {
+            "v": "{{ \\Carbon\\Carbon::parse($a)->diffInDays(\\Carbon\\Carbon::parse($b), true) }}"
+        },
+        "data": {
+            "a": "2024-01-01",
+            "b": "2024-03-01"
+        },
+        "output": "60"
+    },
+    {
+        "name": "preg",
+        "views": {
+            "v": "{{ preg_replace('/(\\d+)/', '<$1>', $s) }}"
+        },
+        "data": {
+            "s": "a12b3"
+        },
+        "output": "a&lt;12&gt;b&lt;3&gt;"
+    },
+    {
+        "name": "concat",
+        "views": {
+            "v": "{{ 'a' . $x . \"b\" }}"
+        },
+        "data": {
+            "x": 7
+        },
+        "output": "a7b"
+    },
+    {
+        "name": "inline_if",
+        "views": {
+            "v": "<a @if($x)class=\"on\"@endif>t</a>\n<b>@if($x) {{ $x }} @endif</b>"
+        },
+        "data": {
+            "x": "y"
+        },
+        "output": "<a class=\"on\">t</a>\n<b> y </b>"
+    },
+    {
+        "name": "nested",
+        "views": {
+            "v": "@if($a)\n@foreach($l as $i)\n@if($i == 2)\ntwo\n@else\n{{ $i }}\n@endif\n@endforeach\n@endif\nend"
+        },
+        "data": {
+            "a": 1,
+            "l": [
+                1,
+                2,
+                3
+            ]
+        },
+        "output": "1\ntwo\n3\nend"
+    },
+    {
+        "name": "email_text",
+        "views": {
+            "v": "me@example.com user@if.test {{ $x }}"
+        },
+        "data": {
+            "x": 1
+        },
+        "output": "me@example.com user@if.test 1"
+    },
+    {
+        "name": "double_escape",
+        "views": {
+            "v": "{{ $x }}"
+        },
+        "data": {
+            "x": "&amp; &lt;"
+        },
+        "output": "&amp;amp; &amp;lt;"
+    },
+    {
+        "name": "user_function",
+        "views": {
+            "v": "{{ shout($x) }}"
+        },
+        "data": {
+            "x": "hey"
+        },
+        "output": "HEY!"
+    },
+    {
+        "name": "crlf",
+        "views": {
+            "v": "a\r\n@if($x)\r\nb\r\n@endif\r\nc"
+        },
+        "data": {
+            "x": 1
+        },
+        "output": "a\r\nb\r\nc"
+    },
+    {
+        "name": "undefined",
+        "views": {
+            "v": "{{ $nope }}"
+        },
+        "data": {},
+        "error": "Undefined variable $nope"
+    },
+    {
+        "name": "undefined_key",
+        "views": {
+            "v": "{{ $a['nope'] }}"
+        },
+        "data": {
+            "a": {
+                "b": 1
+            }
+        },
+        "error": "Undefined array key \"nope\""
+    },
+    {
+        "name": "missing_view",
+        "views": {
+            "v": "@include('nope')"
+        },
+        "data": {},
+        "error": "View [nope] not found."
+    },
+    {
+        "name": "isset_empty_2",
+        "views": {
+            "v": "@if(isset($a) && !empty($b)) 1 @endif @if(isset($zz)) 2 @endif @if(empty($b) || $a) 3 @endif"
+        },
+        "data": {
+            "a": 1,
+            "b": [
+                0
+            ]
+        },
+        "output": "1    3 "
+    },
+    {
+        "name": "truthy_2",
+        "views": {
+            "v": "@foreach($l as $x) @if($x) T @else F @endif @endforeach"
+        },
+        "data": {
+            "l": [
+                0,
+                1,
+                "0",
+                "",
+                "a",
+                null,
+                [],
+                [
+                    0
+                ],
+                0.0,
+                "0.0"
+            ]
+        },
+        "output": "F    T    F    F    T    F    F    T    F    T  "
+    },
+    {
+        "name": "unknown_at",
+        "views": {
+            "v": "<style>@media print { a { b: c } }</style> @@if(1) @ x"
+        },
+        "data": {},
+        "output": "<style>@media print { a { b: c } }</style> @if(1) @ x"
+    },
+    {
+        "name": "comment_newline",
+        "views": {
+            "v": "a\n{{-- c --}}\nb {{ $x }}\n{!! $x !!}\nc\n"
+        },
+        "data": {
+            "x": 1
+        },
+        "output": "a\n\nb 1\n1\nc\n"
+    },
+    {
+        "name": "escaped_echo",
+        "views": {
+            "v": "@{{ raw }} {{ $x }}"
+        },
+        "data": {
+            "x": 1
+        },
+        "output": "{{ raw }} 1"
+    },
+    {
+        "name": "spaces_after_closers",
+        "views": {
+            "v": "@extends('base')\n@section('a')  \n x @if($x)  \n y @else  \n z @endif  \n w\n@endsection  \ntail",
+            "base": "[@yield('a')] @section('b') q @show  r"
+        },
+        "data": {
+            "x": 0
+        },
+        "output": "tail\n[  \n x   \n z   \n w\n]  q   r"
+    },
+    {
+        "name": "section_escaped",
+        "views": {
+            "v": "@extends('base')\n@section('t', $x)\n@section('u')\nU\n@endsection",
+            "base": "@yield('t')\n@yield('u')"
+        },
+        "data": {
+            "x": "<&>"
+        },
+        "output": "&lt;&amp;&gt;U\n"
+    }
+]

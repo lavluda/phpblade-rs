@@ -1,0 +1,18 @@
+[package]
+name = "phpblade-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Render a small subset of existing Laravel Blade templates in Rust, PHP expressions included"
+license = "MIT"
+repository = "https://github.com/lavluda/phpblade-rs"
+keywords = ["php", "blade", "laravel", "template"]
+categories = ["template-engine"]
+
+[lib]
+name = "blade"
+
+[dependencies]
+jiff = "1"
+regex = "1"
+serde_json = "1"
